@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHP Reviewer</title>
+<style>
+body{font-family:Arial,sans-serif;background:#0f172a;color:#e5e7eb;margin:0;padding:20px} .app{max-width:900px;margin:auto} .card{background:#111827;border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.25)} h1{margin-top:0} button{cursor:pointer} .controls,.nav{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0} .btn{background:#1f2937;color:#fff;border:none;padding:10px 14px;border-radius:10px} .btn:hover{background:#374151}.choice{display:block;width:100%;text-align:left;margin:8px 0;padding:12px;border:1px solid #374151;background:#0b1220;color:#fff;border-radius:12px}.choice.correct{border-color:#16a34a;background:#052e16}.choice.wrong{border-color:#dc2626;background:#450a0a}.muted{color:#9ca3af}.jump{padding:10px;border-radius:10px}.status{font-weight:bold;margin-top:10px}.small{font-size:12px}
+</style>
+</head>
+<body><div class='app'><div class='card'>
+<h1>PHP Reviewer</h1>
+<p class='muted'>Interactive reviewer generated from your PDF. Choose answers, get instant feedback, go next/back, jump to any question, and shuffle order.</p>
+<div class='controls'>
+<button class='btn' onclick='prevQ()'>◀ Back</button>
+<button class='btn' onclick='nextQ()'>Next ▶</button>
+<button class='btn' onclick='shuffleQs()'>🔀 Shuffle</button>
+<select id='jump' class='jump' onchange='jumpQ()'></select>
+</div>
+<div id='meta' class='small muted'></div>
+<h2 id='question'></h2>
+<div id='choices'></div>
+<div id='status' class='status'></div>
+<div class='nav muted'>Source: uploaded PDF fileciteturn0file0</div>
+</div></div>
+<script>
+const questions=[
+{q:'In what year PHP 5 was released?',c:['2004','2001','2002','2003'],a:0},
+{q:'Try/catch exception handling introduce in what version of PHP?',c:['PHP5','PHP2','PHP4','PHP3'],a:0},
+{q:'Which of the following is not a web server?',c:['MyServ','Nginx','IIS7','Apache'],a:0},
+{q:'You can use a server side scripting language in PHP?',c:['True','False'],a:0},
+{q:'Much of the PHP syntax was derived from the C programming Language.',c:['True','False'],a:0},
+{q:'returns the type of the variable.',c:['settype()','gettype()','typeset()','typeget()'],a:1},
+{q:'allow for multiple items of the same type to be aggregated under a single representative entity.',c:['Single datatypes','Compound datatypes','Scalar datatypes','Modular datatypes'],a:1},
+{q:'symbol that specifies a particular action in an expression.',c:['Associativity','Precedence','Operator','Purpose'],a:2},
+{q:'Operator for Expression subgrouping',c:['@','()','/','[]'],a:1},
+{q:'Addition-assignment symbol',c:['++','+','+=','==+'],a:2},
+{q:'$x=10; Echo ++$x;',c:['11','13','12','14'],a:0},
+{q:'$x=15; Echo --$x;',c:['16','14','15','13'],a:1},
+{q:'Ternary format',c:['(10 == $a):?1','($a == 10)?5','(5 == f)::','($a == 12) ? 5 : 1'],a:3},
+{q:'Symbol for AND operator',c:['$$','&&','||','%%'],a:1},
+{q:'Symbol for OR operator',c:['||','$$','&&','%%'],a:0},
+{q:'Symbol for identical to',c:['===','==','!=','='],a:0},
+{q:'elseif is one of the conditional statements in php',c:['False','True'],a:1},
+{q:'PHP contains More libraries and thousands of functions',c:['False','True'],a:1},
+{q:'PHP can run only in Windows OS',c:['False','True'],a:0},
+{q:'Variables in PHP must begin with',c:['#','!','$','@'],a:2},
+{q:'Variables are not case sensitive',c:['False','True'],a:0},
+{q:'Division-assignment symbol',c:['==/','/=','//','/'],a:1},
+{q:'$x=10; Echo $x++;',c:['11','12','10','13'],a:2},
+{q:'You can only use string inside of the case statement',c:['True','False'],a:1},
+{q:'Syntax for do while statement',c:['do(expr)while{statement}','do{statement}while(expr);','while{statement}do(expr)','while(do)expr{statement}'],a:1},
+{q:'One of the Core developers of PHP 4.0',c:['Zeev Suraski','Zeeb Suraki','Zeev Sumaki','Zeeb Suraski'],a:0},
+{q:'Extension name for php files',c:['.p','.php','.hp','.ph'],a:1},
+{q:'You need a web browser to open php files',c:['False','True'],a:1},
+{q:'Associativity for object instantiation',c:['Middle','Left','NA','Right'],a:2},
+{q:'Operator for Boolean AND, Boolean OR',c:['?:','&^|',',,','&&||'],a:3},
+{q:'Symbol for multiplication',c:['*','**','X','=*'],a:0},
+{q:'Decrement symbol',c:['++','--','+','-'],a:1},
+{q:'Symbol for less than or equal to',c:['<=','>=','<','>'],a:0},
+{q:'Symbol for equal to',c:['==','=','!=','==='],a:0},
+{q:'Which of the following is not Linux OS',c:['Debian','Vista','Ubuntu','Suse'],a:1},
+{q:'HTML is one the requirements to use PHP',c:['True','False'],a:0},
+{q:'server-side scripting language that runs its application on a Web server.',c:['PHP','Java','JavaScript','C++'],a:0},
+{q:'Year that the developers joined Lerdorf',c:['1999','2000','2001','1998'],a:3},
+{q:'Term used to combine two or more different strings',c:['Combine','Concreate','Concatenate','Plus'],a:2},
+{q:'Presented as a signed decimal number',c:['%d','%n','%nd','%dn'],a:0},
+{q:'Presented as a floating point number',c:['%fp','%f','%p','%fn'],a:1},
+{q:'In what year PHP 1.0 released',c:['1997/1998','1996/1997','1994/1995','1995/1996'],a:2},
+{q:'PHP is based on',c:['C#','Perl','Java','C'],a:3},
+{q:'Which of the following is not a code editor?',c:['Mspaint','Netbeans','Notepad++','Dreamweaver'],a:0},
+{q:'PHP can create in code editors',c:['True','False'],a:0},
+{q:'Closing tag for PHP scripts',c:['<?','?>','=>','<='],a:1},
+{q:'language construct that use to output one or more string.',c:['Out','Send','Output','Echo'],a:3},
+{q:'$age is a valid variable',c:['False','True'],a:1},
+{q:'Syntax for Switch',c:['swt($cat)','$switch($category)','switch($category)','$Cat($switch)'],a:2},
+{q:'Version of PHP that support Unicode',c:['PHP 6','PHP 4','PHP 5','PHP 3'],a:0},
+{q:'PHP can use in Linux',c:['True','False'],a:0},
+{q:'What is the default location of XAMPP?',c:['D:\\','C:\\','E:\\','F:\\'],a:1},
+{q:'Comments can be put anywhere in the code',c:['True','False'],a:0},
+{q:'Operator for Object instantiation',c:['()','@','start','new'],a:3},
+{q:'Statement terminator',c:[';','"','\'','<'],a:0},
+{q:'How many types of comment php have?',c:['3','4','5','2'],a:3},
+{q:'Which of the following is not a conditional statement?',c:['Else','If','For','Elseif'],a:2},
+{q:'Syntax for for statement',c:['for(statement){expr}','for(expr1;expr2;expr3){statement}','for(expr1){statement}expr2','for{expr1,expr2}(statement)'],a:1},
+{q:'Assignment symbol',c:['==','===','=','+='],a:2},
+{q:'Symbol for less than',c:['>=','<','>','<='],a:1},
+{q:'Presented as a binary number',c:['%bn','%y','%n','%b'],a:3},
+{q:'Standard tag',c:['<?... ?>','<%...%>','<?php...?>','<%php...%>'],a:2},
+{q:'Asp style tag',c:['<(...)>','</ .../>','<?...?>','<%...%>'],a:3},
+{q:'Open tag for PHP scripts',c:['<=','=>','<?','?>'],a:2},
+{q:'Symbol for single line comment',c:['<<',',,','>>','//'],a:3},
+{q:'Syntax for while statement',c:['while(expr){statement}','(expr)while{statement}','while(statement){expr}','expr(while){statement}'],a:0},
+{q:'Presented as character corresponding to ASCII value',c:['%c','%as','%a','%ch'],a:0},
+{q:'Which of the following is not a looping statement?',c:['Do while','Loop','For','While'],a:1},
+{q:'PHP 5 vastly improved',c:['Object Oriented capabilities','Designing','Coding','Scripting'],a:0},
+{q:'Escape Sequence for horizontal tab',c:['\\h','\\n','\\t','\\r'],a:2},
+{q:'Symbol for greater than or equal to',c:['<=','<','>=','>'],a:2},
+{q:'Operator for index enclosure',c:['++','[]','()','<<'],a:1},
+{q:'recursive acronym for PHP',c:['Highlight Processor','Hyperline Preprocessor','Hypertext Preprocessor','Hightext Processor'],a:2},
+{q:'Multiplication-assignment symbol',c:['*','==*','*=','**'],a:2},
+{q:'PHP can run only in Linux OS',c:['True','False'],a:1}
+];
+let order=[...questions.keys()]; let current=0; let answers={};
+function initJump(){const s=document.getElementById('jump');s.innerHTML='';order.forEach((idx,i)=>{const o=document.createElement('option');o.value=i;o.textContent='Question '+(i+1);s.appendChild(o);});}
+function render(){const qi=order[current],item=questions[qi];document.getElementById('jump').value=current;document.getElementById('meta').textContent=`${current+1} / ${order.length}`;document.getElementById('question').textContent=item.q;const wrap=document.getElementById('choices');wrap.innerHTML='';item.c.forEach((txt,i)=>{const b=document.createElement('button');b.className='choice';b.textContent=String.fromCharCode(65+i)+'. '+txt; if(answers[qi]===i){b.classList.add(i===item.a?'correct':'wrong');} b.onclick=()=>pick(i);wrap.appendChild(b);});const ans=answers[qi];document.getElementById('status').textContent=ans==null?'':(ans===item.a?'Correct!':'Wrong. Try again.');}
+function pick(i){const qi=order[current],item=questions[qi];answers[qi]=i;if(i!==item.a){render();}else{render();}}
+function nextQ(){if(current<order.length-1)current++;render();}
+function prevQ(){if(current>0)current--;render();}
+function jumpQ(){current=parseInt(document.getElementById('jump').value);render();}
+function shuffleQs(){for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}current=0;initJump();render();}
+initJump();render();
+</script></body></html>
